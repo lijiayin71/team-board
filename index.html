@@ -1,0 +1,1388 @@
+html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>事项搜索 · 文字自动转卡片</title>
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --primary: #4f6ef7;
+            --primary-light: #eef2ff;
+            --highlight-border: #f59e0b;
+            --highlight-shadow: 0 0 0 4px rgba(245, 158, 11, 0.45);
+            --card-radius: 16px;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --border: #e2e8f0;
+            --transition: 0.2s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        .search-bar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(255, 255, 255, 0.94);
+            padding: 14px 20px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(8px);
+        }
+        .search-input-wrap {
+            display: flex;
+            align-items: center;
+            flex: 1;
+            min-width: 180px;
+            background: #f1f5f9;
+            border: 2px solid transparent;
+            border-radius: 40px;
+            padding: 5px 5px 5px 16px;
+            transition: var(--transition);
+        }
+        .search-input-wrap:focus-within {
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(79, 110, 247, 0.1);
+        }
+        .search-input-wrap svg {
+            flex-shrink: 0;
+            width: 20px;
+            height: 20px;
+            color: #94a3b8;
+        }
+        .search-input-wrap input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 10px 6px;
+            font-size: 0.95rem;
+            outline: none;
+            color: var(--text);
+            min-width: 0;
+        }
+        .search-input-wrap input::placeholder {
+            color: #b0b8c1;
+        }
+        .clear-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background: #e2e8f0;
+            color: #64748b;
+            cursor: pointer;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.8);
+            flex-shrink: 0;
+        }
+        .clear-btn.visible {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1);
+        }
+        .clear-btn:hover {
+            background: #cbd5e1;
+            color: #1e293b;
+        }
+        .nav-group {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+        .match-info {
+            font-size: 0.85rem;
+            color: #475569;
+            min-width: 45px;
+            text-align: center;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+        .match-info.no-match {
+            color: #ef4444;
+        }
+        .match-info.has-match {
+            color: #16a34a;
+        }
+        .nav-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 2px solid var(--border);
+            background: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            color: #555;
+        }
+        .nav-btn:disabled {
+            opacity: 0.35;
+            pointer-events: none;
+        }
+        .nav-btn:hover:not(:disabled) {
+            background: #f1f5f9;
+            border-color: #b9c2d0;
+        }
+        .nav-btn svg {
+            width: 16px;
+            height: 16px;
+            pointer-events: none;
+        }
+        .mode-toggle {
+            font-size: 0.8rem;
+            background: #f1f5f9;
+            padding: 7px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            border: 1.5px solid transparent;
+            white-space: nowrap;
+            user-select: none;
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+        .mode-toggle.active {
+            background: var(--primary-light);
+            border-color: var(--primary);
+            color: var(--primary);
+            font-weight: 600;
+        }
+        .add-btn {
+            flex-shrink: 0;
+            padding: 9px 18px;
+            border-radius: 40px;
+            border: none;
+            background: var(--primary);
+            color: #fff;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+            letter-spacing: 0.3px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .add-btn:hover {
+            background: #3b54e0;
+            box-shadow: 0 4px 16px rgba(79, 110, 247, 0.35);
+            transform: translateY(-1px);
+        }
+
+        /* 管理密码区域 */
+        .admin-area {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .admin-input {
+            width: 100px;
+            padding: 6px 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            outline: none;
+            transition: var(--transition);
+        }
+        .admin-input:focus {
+            border-color: var(--primary);
+        }
+        .admin-btn {
+            padding: 6px 12px;
+            border-radius: 20px;
+            border: none;
+            font-size: 0.75rem;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            white-space: nowrap;
+            background: #f1f5f9;
+            color: #475569;
+        }
+        .admin-btn.unlocked {
+            background: #ef4444;
+            color: #fff;
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px;
+            padding: 24px;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--card-radius);
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            transition: all 0.25s ease;
+            border: 2px solid transparent;
+            position: relative;
+            cursor: pointer;
+            scroll-margin-top: 100px;
+            display: flex;
+            flex-direction: column;
+        }
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.06);
+        }
+        .card.match-highlight {
+            border-color: var(--highlight-border);
+            box-shadow: var(--highlight-shadow);
+            transform: scale(1.02);
+            z-index: 5;
+        }
+        .card.match-highlight::after {
+            content: "✓";
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--highlight-border);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+            z-index: 2;
+        }
+        .card.active-card {
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.5), 0 12px 30px rgba(0, 0, 0, 0.12);
+            transform: scale(1.03);
+            z-index: 10;
+        }
+        .card.dimmed {
+            opacity: 0.25;
+            pointer-events: none;
+            filter: grayscale(0.5);
+        }
+        .card img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            display: block;
+            background: #e2e8f0;
+        }
+        .card-body {
+            padding: 14px 16px 16px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .card-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: #0f172a;
+            line-height: 1.3;
+        }
+        .card-desc {
+            font-size: 0.85rem;
+            color: #475569;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .card-time {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+        .card-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-top: 6px;
+        }
+        .tag {
+            background: #f1f5f9;
+            color: #334155;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+        .tag.user-tag {
+            background: #eef2ff;
+            color: #4f6ef7;
+        }
+        .card-delete-btn {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            z-index: 3;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(239, 68, 68, 0.85);
+            color: #fff;
+            cursor: pointer;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.7);
+        }
+        .card-delete-btn.visible {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1);
+        }
+        .card:hover .card-delete-btn.visible {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1);
+        }
+        .card-delete-btn:hover {
+            background: #dc2626;
+            transform: scale(1.15);
+        }
+
+        .lightbox {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.92);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+        .lightbox.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .lightbox-content {
+            position: relative;
+            max-width: 90vw;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .lightbox-img {
+            max-width: 90vw;
+            max-height: 70vh;
+            object-fit: contain;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            background: #fff;
+        }
+        .lightbox-info {
+            margin-top: 14px;
+            color: white;
+            text-align: center;
+        }
+        .lightbox-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .lightbox-desc {
+            font-size: 0.9rem;
+            color: #ccc;
+            max-width: 500px;
+        }
+        .lightbox-time {
+            font-size: 0.75rem;
+            color: #aaa;
+            margin-top: 4px;
+        }
+        .lightbox-close {
+            position: absolute;
+            top: -38px;
+            right: -8px;
+            width: 36px;
+            height: 36px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+            z-index: 5;
+        }
+        .lightbox-close:hover {
+            background: rgba(255, 255, 255, 0.4);
+        }
+        .lightbox-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.22);
+            border: none;
+            color: white;
+            font-size: 2rem;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+            z-index: 5;
+        }
+        .lightbox-nav:hover {
+            background: rgba(255, 255, 255, 0.45);
+        }
+        .lightbox-nav:disabled {
+            opacity: 0.3;
+            pointer-events: none;
+        }
+        .lightbox-prev {
+            left: -55px;
+        }
+        .lightbox-next {
+            right: -55px;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 150;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+            backdrop-filter: blur(2px);
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal {
+            background: #fff;
+            border-radius: 20px;
+            padding: 28px 30px 24px;
+            width: 90%;
+            max-width: 480px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .modal-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #1a202c;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .modal-close-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background: #f1f5f9;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+        .modal-close-btn:hover {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+        .form-group-title input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: var(--transition);
+            background: #fafbfc;
+        }
+        .form-group-desc textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: var(--transition);
+            background: #fafbfc;
+            resize: vertical;
+            min-height: 90px;
+        }
+        .upload-area {
+            border: 2px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 14px 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            background: #fafbfc;
+            margin-bottom: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 70px;
+        }
+        .upload-area:hover,
+        .upload-area.drag-over {
+            border-color: var(--primary);
+            background: #eef2ff;
+        }
+        .upload-area img {
+            max-width: 100%;
+            max-height: 120px;
+            border-radius: 8px;
+            object-fit: contain;
+            margin-bottom: 6px;
+            display: none;
+        }
+        .upload-area.has-image img {
+            display: block;
+        }
+        .upload-area.has-image .upload-placeholder {
+            display: none;
+        }
+        .upload-placeholder {
+            color: #94a3b8;
+            font-size: 0.85rem;
+        }
+        .upload-placeholder .upload-icon {
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .upload-hint {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+        .form-group-tags input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            transition: var(--transition);
+            background: #fafbfc;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #475569;
+            margin-bottom: 5px;
+        }
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 18px;
+        }
+        .btn {
+            padding: 10px 22px;
+            border-radius: 40px;
+            border: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+        .btn-primary:hover {
+            background: #3b54e0;
+            box-shadow: 0 4px 14px rgba(79, 110, 247, 0.3);
+        }
+        .btn-cancel {
+            background: #f1f5f9;
+            color: #475569;
+        }
+        .btn-cancel:hover {
+            background: #e2e8f0;
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #1e293b;
+            color: white;
+            padding: 10px 22px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            z-index: 300;
+            pointer-events: none;
+            transition: transform 0.3s ease;
+            white-space: nowrap;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+        .toast.success {
+            background: #16a34a;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.8);
+            z-index: 400;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: #475569;
+        }
+
+        @media (max-width: 700px) {
+            .lightbox-nav {
+                width: 34px;
+                height: 34px;
+                font-size: 1.4rem;
+            }
+            .lightbox-prev {
+                left: -38px;
+            }
+            .lightbox-next {
+                right: -38px;
+            }
+            .modal {
+                padding: 20px 16px;
+                border-radius: 16px;
+                max-width: 95vw;
+            }
+            .search-bar {
+                padding: 10px 12px;
+                gap: 6px;
+            }
+            .add-btn {
+                padding: 8px 14px;
+                font-size: 0.8rem;
+            }
+            .admin-input {
+                width: 70px;
+            }
+        }
+        @media (max-width: 600px) {
+            .gallery {
+                grid-template-columns: 1fr;
+                padding: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 搜索栏 -->
+    <div class="search-bar">
+        <div class="search-input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="text" id="searchInput" placeholder="搜索事项标题、描述或标签…" autocomplete="off">
+            <button class="clear-btn" id="clearBtn" title="清除">✕</button>
+        </div>
+        <div class="nav-group">
+            <span class="match-info" id="matchInfo"></span>
+            <button class="nav-btn" id="prevBtn" disabled title="上一个">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+            </button>
+            <button class="nav-btn" id="nextBtn" disabled title="下一个">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+        </div>
+        <span class="mode-toggle" id="filterModeToggle">📌 筛选模式</span>
+        <button class="add-btn" id="openModalBtn">➕ 新增事项</button>
+        <div class="admin-area">
+            <input type="password" class="admin-input" id="adminPasswordInput" placeholder="管理密码">
+            <button class="admin-btn" id="adminUnlockBtn">🔒 解锁删除</button>
+        </div>
+    </div>
+
+    <!-- 加载提示 -->
+    <div class="loading-overlay" id="loadingOverlay">⏳ 加载数据中...</div>
+
+    <!-- 卡片网格 -->
+    <div class="gallery" id="gallery"></div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- 灯箱 -->
+    <div class="lightbox" id="lightbox">
+        <div class="lightbox-content">
+            <button class="lightbox-close" id="lightboxClose" title="关闭">✕</button>
+            <button class="lightbox-nav lightbox-prev" id="lightboxPrev" disabled>‹</button>
+            <img class="lightbox-img" id="lightboxImg" src="" alt="事项图片">
+            <button class="lightbox-nav lightbox-next" id="lightboxNext" disabled>›</button>
+            <div class="lightbox-info">
+                <div class="lightbox-title" id="lightboxTitle"></div>
+                <div class="lightbox-desc" id="lightboxDesc"></div>
+                <div class="lightbox-time" id="lightboxTime"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新增事项模态窗口 -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" id="modal">
+            <div class="modal-header">
+                <span class="modal-title">📝 新增事项</span>
+                <button class="modal-close-btn" id="modalCloseBtn">✕</button>
+            </div>
+            <div class="form-group form-group-title">
+                <label for="imageTitle">标题 *</label>
+                <input type="text" id="imageTitle" placeholder="输入事项标题" maxlength="50">
+            </div>
+            <div class="form-group form-group-desc">
+                <label for="imageDesc">描述</label>
+                <textarea id="imageDesc" placeholder="输入详细描述（可选）" maxlength="200"></textarea>
+            </div>
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-placeholder">
+                    <span class="upload-icon">🖼️</span>
+                    <span>点击或拖拽图片（可选）</span>
+                </div>
+                <img id="uploadPreview" alt="预览">
+                <div class="upload-hint">不选图片将自动生成文字卡片</div>
+            </div>
+            <input type="file" id="fileInput" accept="image/*" style="display:none;">
+            <div class="form-group form-group-tags">
+                <label for="imageTags">标签 / 关键词</label>
+                <input type="text" id="imageTags" placeholder="用逗号分隔，如：紧急, 待办, 资料" maxlength="100">
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-cancel" id="modalCancelBtn">取消</button>
+                <button class="btn btn-primary" id="modalConfirmBtn" disabled>确认添加</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ============ Supabase 配置 ============
+            const SUPABASE_URL = 'https://npsspubmhwpaptdawhsh.supabase.co';
+            const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5wc3NwdWJtaHdwYXB0ZGF3aHNoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI3OTQ3MzcsImV4cCI6MjA5ODM3MDczN30.kF-_TgmV82tRR7BaNVaWFz7Ut8YHNN3mCOY43PMFwRk';
+            const ADMIN_PASSWORD = 'admin123';
+
+            const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            const BUCKET_NAME = 'item-images';
+
+            let isAdminUnlocked = false;
+            let imageData = [];
+
+            // ---------- 文字转SVG图片生成器 ----------
+            function generateTextImageSVG(title, desc) {
+                const width = 800;
+                const height = 600;
+                const escapedTitle = title.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+                const escapedDesc = desc ? desc.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') : '';
+                const svgString = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+                    <rect width="100%" height="100%" fill="#f8fafc"/>
+                    <foreignObject width="100%" height="100%">
+                        <div xmlns="http://www.w3.org/1999/xhtml" style="display:flex; flex-direction:column; justify-content:center; align-items:center; height:100%; padding:50px; font-family:system-ui, sans-serif; text-align:center; color:#1e293b;">
+                            <div style="font-size:52px; font-weight:700; margin-bottom:24px; line-height:1.2;">${escapedTitle}</div>
+                            <div style="font-size:30px; color:#475569; line-height:1.4; max-width:90%;">${escapedDesc}</div>
+                        </div>
+                    </foreignObject>
+                </svg>`;
+                return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgString);
+            }
+
+            // ---------- DOM 元素 ----------
+            const gallery = document.getElementById('gallery');
+            const searchInput = document.getElementById('searchInput');
+            const clearBtn = document.getElementById('clearBtn');
+            const matchInfo = document.getElementById('matchInfo');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const filterModeToggle = document.getElementById('filterModeToggle');
+            const toast = document.getElementById('toast');
+            const openModalBtn = document.getElementById('openModalBtn');
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            const adminPasswordInput = document.getElementById('adminPasswordInput');
+            const adminUnlockBtn = document.getElementById('adminUnlockBtn');
+
+            const lightbox = document.getElementById('lightbox');
+            const lightboxImg = document.getElementById('lightboxImg');
+            const lightboxTitle = document.getElementById('lightboxTitle');
+            const lightboxDesc = document.getElementById('lightboxDesc');
+            const lightboxTime = document.getElementById('lightboxTime');
+            const lightboxClose = document.getElementById('lightboxClose');
+            const lightboxPrev = document.getElementById('lightboxPrev');
+            const lightboxNext = document.getElementById('lightboxNext');
+
+            const modalOverlay = document.getElementById('modalOverlay');
+            const modalCloseBtn = document.getElementById('modalCloseBtn');
+            const modalCancelBtn = document.getElementById('modalCancelBtn');
+            const modalConfirmBtn = document.getElementById('modalConfirmBtn');
+            const uploadArea = document.getElementById('uploadArea');
+            const fileInput = document.getElementById('fileInput');
+            const uploadPreview = document.getElementById('uploadPreview');
+            const imageTitleInput = document.getElementById('imageTitle');
+            const imageDescInput = document.getElementById('imageDesc');
+            const imageTagsInput = document.getElementById('imageTags');
+
+            let allCards = [], matchedCards = [], currentMatchIndex = -1, currentTerm = '', filterMode = false;
+            let pendingImageFile = null;
+            let pendingImageBase64 = null;
+            let lightboxContext = [], lightboxIndex = -1;
+
+            // ---------- 工具函数 ----------
+            function formatTime(isoString) {
+                if (!isoString) return '';
+                const date = new Date(isoString);
+                const y = date.getFullYear();
+                const m = String(date.getMonth() + 1).padStart(2,'0');
+                const d = String(date.getDate()).padStart(2,'0');
+                const h = String(date.getHours()).padStart(2,'0');
+                const min = String(date.getMinutes()).padStart(2,'0');
+                return `${y}-${m}-${d} ${h}:${min}`;
+            }
+
+            function showToast(msg, duration = 2000, type = '') {
+                toast.textContent = msg;
+                toast.className = 'toast ' + type;
+                toast.classList.add('show');
+                clearTimeout(window.toastTimer);
+                window.toastTimer = setTimeout(() => toast.classList.remove('show'), duration);
+            }
+
+            // ---------- 从 Supabase 加载数据 ----------
+            async function loadDataFromSupabase() {
+                loadingOverlay.style.display = 'flex';
+                const { data, error } = await supabase
+                    .from('items')
+                    .select('*')
+                    .order('created_at', { ascending: false });
+                loadingOverlay.style.display = 'none';
+                if (error) {
+                    console.error('加载数据失败:', error);
+                    showToast('❌ 加载数据失败，请检查配置', 3000);
+                    imageData = [];
+                } else {
+                    imageData = data.map(item => ({
+                        id: item.id,
+                        src: item.image_url || '',
+                        title: item.title || '',
+                        desc: item.desc || '',
+                        tags: item.tags || [],
+                        createdAt: item.created_at
+                    }));
+                }
+                renderCards();
+                if (currentTerm) {
+                    performSearch();
+                }
+            }
+
+            // ---------- 上传图片到 Supabase Storage ----------
+            async function uploadImageToStorage(file) {
+                const fileExt = file.name.split('.').pop();
+                const fileName = `${Date.now()}_${Math.random().toString(36).slice(2,8)}.${fileExt}`;
+                const { data, error } = await supabase.storage
+                    .from(BUCKET_NAME)
+                    .upload(fileName, file, {
+                        cacheControl: '3600',
+                        upsert: false
+                    });
+                if (error) {
+                    console.error('上传图片失败:', error);
+                    throw error;
+                }
+                const { data: urlData } = supabase.storage
+                    .from(BUCKET_NAME)
+                    .getPublicUrl(data.path);
+                return urlData.publicUrl;
+            }
+
+            // ---------- 插入数据到 Supabase ----------
+            async function insertItemToSupabase(item) {
+                const { data, error } = await supabase
+                    .from('items')
+                    .insert([item])
+                    .select();
+                if (error) {
+                    console.error('插入数据失败:', error);
+                    throw error;
+                }
+                return data[0];
+            }
+
+            // ---------- 删除数据 ----------
+            async function deleteItemFromSupabase(itemId) {
+                const { error } = await supabase
+                    .from('items')
+                    .delete()
+                    .eq('id', itemId);
+                if (error) {
+                    console.error('删除失败:', error);
+                    throw error;
+                }
+            }
+
+            // ---------- 渲染卡片 ----------
+            function renderCards() {
+                gallery.innerHTML = '';
+                imageData.forEach((item, index) => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.dataset.index = index;
+                    card.dataset.searchText = `${item.title} ${item.desc} ${(item.tags||[]).join(' ')}`.toLowerCase();
+                    card.dataset.dataId = item.id || '';
+                    const timeStr = item.createdAt ? `<div class="card-time">🕒 ${formatTime(item.createdAt)}</div>` : '';
+                    card.innerHTML = `
+                        <img src="${item.src}" alt="${item.title}" loading="lazy">
+                        <button class="card-delete-btn${isAdminUnlocked ? ' visible' : ''}" title="删除此事项">✕</button>
+                        <div class="card-body">
+                            <div class="card-title">${item.title}</div>
+                            <div class="card-desc">${item.desc}</div>
+                            ${timeStr}
+                            <div class="card-tags">${(item.tags||[]).map(t => `<span class="tag user-tag">${t}</span>`).join('')}</div>
+                        </div>
+                    `;
+                    gallery.appendChild(card);
+                });
+                allCards = Array.from(gallery.querySelectorAll('.card'));
+                updateDeleteButtonsVisibility();
+            }
+
+            function updateDeleteButtonsVisibility() {
+                const allDeleteBtns = gallery.querySelectorAll('.card-delete-btn');
+                allDeleteBtns.forEach(btn => {
+                    if (isAdminUnlocked) {
+                        btn.classList.add('visible');
+                    } else {
+                        btn.classList.remove('visible');
+                    }
+                });
+            }
+
+            function clearAllStyles() {
+                allCards.forEach(c => c.classList.remove('match-highlight','active-card','dimmed'));
+                matchedCards = []; currentMatchIndex = -1; updateNavButtons();
+            }
+
+            function performSearch() {
+                const term = searchInput.value.trim().toLowerCase();
+                currentTerm = term;
+                clearAllStyles();
+                if (!term) {
+                    matchInfo.textContent = ''; matchInfo.className = 'match-info'; clearBtn.classList.remove('visible');
+                    if (filterMode) allCards.forEach(c => c.classList.remove('dimmed'));
+                    return;
+                }
+                clearBtn.classList.add('visible');
+                matchedCards = allCards.filter(c => c.dataset.searchText.includes(term));
+                if (matchedCards.length === 0) {
+                    matchInfo.textContent = '0 个匹配'; matchInfo.className = 'match-info no-match'; updateNavButtons();
+                    if (filterMode) allCards.forEach(c => c.classList.add('dimmed'));
+                    return;
+                }
+                if (filterMode) {
+                    allCards.forEach(c => {
+                        if (matchedCards.includes(c)) { c.classList.remove('dimmed'); c.classList.add('match-highlight'); }
+                        else { c.classList.add('dimmed'); c.classList.remove('match-highlight','active-card'); }
+                    });
+                } else {
+                    allCards.forEach(c => c.classList.remove('dimmed'));
+                    matchedCards.forEach(c => c.classList.add('match-highlight'));
+                }
+                currentMatchIndex = 0; updateActiveCard(); updateMatchCounter();
+            }
+
+            function updateActiveCard() {
+                allCards.forEach(c => c.classList.remove('active-card'));
+                if (matchedCards.length === 0 || currentMatchIndex < 0 || currentMatchIndex >= matchedCards.length) return;
+                const active = matchedCards[currentMatchIndex];
+                active.classList.add('active-card');
+                active.scrollIntoView({ behavior:'smooth', block:'center' });
+            }
+
+            function updateMatchCounter() {
+                if (matchedCards.length === 0) {
+                    matchInfo.textContent = '0 个匹配'; matchInfo.className = 'match-info no-match';
+                } else {
+                    matchInfo.textContent = `${currentMatchIndex+1}/${matchedCards.length}`;
+                    matchInfo.className = 'match-info has-match';
+                }
+                updateNavButtons();
+            }
+
+            function updateNavButtons() {
+                const dis = matchedCards.length === 0;
+                prevBtn.disabled = dis; nextBtn.disabled = dis;
+            }
+
+            function goToNext() {
+                if (matchedCards.length === 0) return;
+                currentMatchIndex = (currentMatchIndex + 1) % matchedCards.length;
+                updateActiveCard(); updateMatchCounter();
+                if (lightbox.classList.contains('active') && lightboxContext === matchedCards) setLightboxToCurrentMatch();
+            }
+
+            function goToPrev() {
+                if (matchedCards.length === 0) return;
+                currentMatchIndex = (currentMatchIndex - 1 + matchedCards.length) % matchedCards.length;
+                updateActiveCard(); updateMatchCounter();
+                if (lightbox.classList.contains('active') && lightboxContext === matchedCards) setLightboxToCurrentMatch();
+            }
+
+            function clearSearch() {
+                searchInput.value = ''; clearAllStyles(); matchInfo.textContent = ''; matchInfo.className = 'match-info';
+                clearBtn.classList.remove('visible'); currentTerm = '';
+                if (filterMode) allCards.forEach(c => c.classList.remove('dimmed'));
+                searchInput.focus(); closeLightbox();
+            }
+
+            async function refreshAfterDataChange() {
+                await loadDataFromSupabase();
+                closeLightbox();
+            }
+
+            // 灯箱
+            function openLightbox(item, ctxArr, idx) {
+                lightboxImg.src = item.src;
+                lightboxTitle.textContent = item.title;
+                lightboxDesc.textContent = item.desc || '';
+                lightboxTime.textContent = item.createdAt ? '上传时间：' + formatTime(item.createdAt) : '';
+                lightboxContext = ctxArr;
+                lightboxIndex = idx;
+                lightbox.classList.add('active');
+                updateLightboxNavButtons();
+            }
+            function closeLightbox() { lightbox.classList.remove('active'); lightboxContext = []; lightboxIndex = -1; }
+            function updateLightboxNavButtons() {
+                const single = lightboxContext.length <= 1;
+                lightboxPrev.disabled = single;
+                lightboxNext.disabled = single;
+            }
+            function setLightboxToCurrentMatch() {
+                if (matchedCards.length === 0 || currentMatchIndex < 0) return;
+                const card = matchedCards[currentMatchIndex];
+                const item = imageData[parseInt(card.dataset.index,10)];
+                if (item) {
+                    lightboxImg.src = item.src;
+                    lightboxTitle.textContent = item.title;
+                    lightboxDesc.textContent = item.desc || '';
+                    lightboxTime.textContent = item.createdAt ? '上传时间：' + formatTime(item.createdAt) : '';
+                    lightboxIndex = currentMatchIndex;
+                    updateLightboxNavButtons();
+                }
+            }
+            function lightboxGoNext() {
+                if (lightboxContext.length <= 1) return;
+                lightboxIndex = (lightboxIndex + 1) % lightboxContext.length;
+                updateLightboxFromContext();
+                if (lightboxContext === matchedCards) { currentMatchIndex = lightboxIndex; updateActiveCard(); updateMatchCounter(); }
+            }
+            function lightboxGoPrev() {
+                if (lightboxContext.length <= 1) return;
+                lightboxIndex = (lightboxIndex - 1 + lightboxContext.length) % lightboxContext.length;
+                updateLightboxFromContext();
+                if (lightboxContext === matchedCards) { currentMatchIndex = lightboxIndex; updateActiveCard(); updateMatchCounter(); }
+            }
+            function updateLightboxFromContext() {
+                if (lightboxIndex < 0 || lightboxIndex >= lightboxContext.length) return;
+                const card = lightboxContext[lightboxIndex];
+                const item = imageData[parseInt(card.dataset.index,10)];
+                if (item) {
+                    lightboxImg.src = item.src;
+                    lightboxTitle.textContent = item.title;
+                    lightboxDesc.textContent = item.desc || '';
+                    lightboxTime.textContent = item.createdAt ? '上传时间：' + formatTime(item.createdAt) : '';
+                }
+                updateLightboxNavButtons();
+            }
+
+            // 模态窗口
+            function openModal() {
+                fileInput.value = ''; pendingImageFile = null; pendingImageBase64 = null;
+                uploadPreview.src = ''; uploadArea.classList.remove('has-image');
+                imageTitleInput.value = ''; imageDescInput.value = ''; imageTagsInput.value = '';
+                modalConfirmBtn.disabled = true;
+                modalOverlay.classList.add('active');
+                setTimeout(() => imageTitleInput.focus(), 200);
+            }
+            function closeModal() {
+                modalOverlay.classList.remove('active');
+                pendingImageFile = null; pendingImageBase64 = null;
+                uploadPreview.src = ''; uploadArea.classList.remove('has-image'); fileInput.value = '';
+            }
+
+            function handleFileSelect(file) {
+                if (!file || !file.type.startsWith('image/')) { showToast('请选择图片文件', 2000); return; }
+                if (file.size > 10*1024*1024) { showToast('图片过大（不超过10MB）', 3000); return; }
+                pendingImageFile = file;
+                const reader = new FileReader();
+                reader.onload = e => {
+                    pendingImageBase64 = e.target.result;
+                    uploadPreview.src = pendingImageBase64;
+                    uploadArea.classList.add('has-image');
+                    checkFormValidity();
+                };
+                reader.onerror = () => showToast('图片读取失败', 2000);
+                reader.readAsDataURL(file);
+            }
+
+            function checkFormValidity() {
+                const hasTitle = imageTitleInput.value.trim().length > 0;
+                modalConfirmBtn.disabled = !hasTitle;
+            }
+
+            async function confirmAddImage() {
+                const title = imageTitleInput.value.trim();
+                const desc = imageDescInput.value.trim();
+                const tagsRaw = imageTagsInput.value.trim();
+                if (!title) { showToast('请填写标题', 2000); return; }
+                const tags = tagsRaw ? tagsRaw.split(/[,，]/).map(t => t.trim()).filter(Boolean) : [];
+
+                modalConfirmBtn.disabled = true;
+                modalConfirmBtn.textContent = '添加中...';
+
+                try {
+                    let imageUrl;
+                    if (pendingImageFile) {
+                        imageUrl = await uploadImageToStorage(pendingImageFile);
+                    } else {
+                        imageUrl = generateTextImageSVG(title, desc);
+                    }
+
+                    const newItem = {
+                        title: title,
+                        desc: desc,
+                        tags: tags,
+                        image_url: imageUrl
+                    };
+
+                    await insertItemToSupabase(newItem);
+                    closeModal();
+                    showToast('✅ 事项已添加', 2000, 'success');
+                    await refreshAfterDataChange();
+                } catch (err) {
+                    console.error('添加事项失败:', err);
+                    showToast('❌ 添加失败: ' + (err.message || '未知错误'), 3000);
+                } finally {
+                    modalConfirmBtn.disabled = false;
+                    modalConfirmBtn.textContent = '确认添加';
+                }
+            }
+
+            async function deleteItem(itemId) {
+                if (!itemId) return;
+                if (!confirm('确定删除该事项吗？')) return;
+                try {
+                    await deleteItemFromSupabase(itemId);
+                    showToast('🗑️ 事项已删除', 2000);
+                    await refreshAfterDataChange();
+                } catch (err) {
+                    console.error('删除失败:', err);
+                    showToast('❌ 删除失败', 2000);
+                }
+            }
+
+            // ---------- 管理员解锁 ----------
+            adminUnlockBtn.addEventListener('click', () => {
+                if (isAdminUnlocked) {
+                    isAdminUnlocked = false;
+                    adminUnlockBtn.textContent = '🔒 解锁删除';
+                    adminUnlockBtn.classList.remove('unlocked');
+                    adminPasswordInput.value = '';
+                    updateDeleteButtonsVisibility();
+                    showToast('已锁定删除功能', 1500);
+                    return;
+                }
+                const pwd = adminPasswordInput.value.trim();
+                if (pwd === ADMIN_PASSWORD) {
+                    isAdminUnlocked = true;
+                    adminUnlockBtn.textContent = '🔓 已解锁';
+                    adminUnlockBtn.classList.add('unlocked');
+                    updateDeleteButtonsVisibility();
+                    showToast('✅ 已解锁，可以删除事项', 1500, 'success');
+                } else {
+                    showToast('❌ 密码错误', 2000);
+                }
+            });
+
+            adminPasswordInput.addEventListener('keydown', e => {
+                if (e.key === 'Enter') {
+                    adminUnlockBtn.click();
+                }
+            });
+
+            // ---------- 事件绑定 ----------
+            searchInput.addEventListener('input', () => {
+                clearTimeout(window.searchTimer);
+                window.searchTimer = setTimeout(performSearch, 200);
+            });
+            searchInput.addEventListener('keydown', e => {
+                if (e.key === 'Enter') {
+                    e.preventDefault(); clearTimeout(window.searchTimer); performSearch();
+                    if (matchedCards.length > 0) {
+                        if (currentMatchIndex >=0 && currentMatchIndex < matchedCards.length-1) goToNext();
+                        else { currentMatchIndex = 0; updateActiveCard(); updateMatchCounter(); }
+                    }
+                } else if (e.key === 'Escape') { e.preventDefault(); clearSearch(); }
+            });
+            clearBtn.addEventListener('click', clearSearch);
+            prevBtn.addEventListener('click', goToPrev);
+            nextBtn.addEventListener('click', goToNext);
+            filterModeToggle.addEventListener('click', () => {
+                filterMode = !filterMode;
+                filterModeToggle.classList.toggle('active', filterMode);
+                filterModeToggle.textContent = filterMode ? '📌 筛选模式 (开)' : '📌 筛选模式';
+                if (currentTerm) performSearch(); else allCards.forEach(c => c.classList.remove('dimmed'));
+            });
+
+            gallery.addEventListener('click', e => {
+                const delBtn = e.target.closest('.card-delete-btn');
+                if (delBtn) {
+                    e.stopPropagation();
+                    if (!isAdminUnlocked) {
+                        showToast('🔒 请先输入管理密码解锁删除功能', 2000);
+                        return;
+                    }
+                    const card = delBtn.closest('.card');
+                    deleteItem(card.dataset.dataId);
+                    return;
+                }
+                const card = e.target.closest('.card');
+                if (!card) return;
+                const item = imageData[parseInt(card.dataset.index,10)];
+                if (!item) return;
+                if (currentTerm && matchedCards.includes(card)) {
+                    currentMatchIndex = matchedCards.indexOf(card);
+                    updateActiveCard();
+                    updateMatchCounter();
+                    openLightbox(item, matchedCards, currentMatchIndex);
+                } else {
+                    openLightbox(item, [card], 0);
+                }
+            });
+
+            lightboxClose.addEventListener('click', closeLightbox);
+            lightboxNext.addEventListener('click', lightboxGoNext);
+            lightboxPrev.addEventListener('click', lightboxGoPrev);
+            document.addEventListener('keydown', e => {
+                if (!lightbox.classList.contains('active')) return;
+                if (e.key === 'Escape') { e.preventDefault(); closeLightbox(); }
+                else if (e.key === 'ArrowRight') { e.preventDefault(); lightboxGoNext(); }
+                else if (e.key === 'ArrowLeft') { e.preventDefault(); lightboxGoPrev(); }
+            });
+
+            openModalBtn.addEventListener('click', openModal);
+            modalCloseBtn.addEventListener('click', closeModal);
+            modalCancelBtn.addEventListener('click', closeModal);
+            modalOverlay.addEventListener('click', e => { if (e.target === modalOverlay) closeModal(); });
+            modalConfirmBtn.addEventListener('click', confirmAddImage);
+
+            uploadArea.addEventListener('click', () => fileInput.click());
+            uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.classList.add('drag-over'); });
+            uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('drag-over'));
+            uploadArea.addEventListener('drop', e => {
+                e.preventDefault();
+                uploadArea.classList.remove('drag-over');
+                if (e.dataTransfer.files.length) handleFileSelect(e.dataTransfer.files[0]);
+            });
+            fileInput.addEventListener('change', () => { if (fileInput.files.length) handleFileSelect(fileInput.files[0]); });
+
+            imageTitleInput.addEventListener('input', checkFormValidity);
+            imageDescInput.addEventListener('input', checkFormValidity);
+
+            document.addEventListener('keydown', e => {
+                if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) return;
+                if ((e.ctrlKey && e.key === 'f') || (e.key === '/' && !e.ctrlKey && !e.metaKey)) {
+                    e.preventDefault();
+                    searchInput.focus();
+                    searchInput.select();
+                    window.scrollTo({ top:0, behavior:'smooth' });
+                }
+            });
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape' && modalOverlay.classList.contains('active')) { e.preventDefault(); closeModal(); }
+            });
+
+            // 启动
+            loadDataFromSupabase();
+            console.log('✅ 事项搜索页面已启动 | Supabase 云端同步');
+        })();
+    </script>
+</body>
+</html>
