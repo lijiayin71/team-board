@@ -30,83 +30,6 @@
             min-height: 100vh;
         }
 
-        /* ========== 通道选择页 ========== */
-        .channel-page {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 80vh;
-            padding: 40px 24px;
-            gap: 24px;
-        }
-        .channel-page h1 {
-            font-size: 1.6rem;
-            color: #0f172a;
-            margin-bottom: 12px;
-            text-align: center;
-        }
-        .channel-page .subtitle {
-            color: var(--text-light);
-            font-size: 0.95rem;
-            margin-bottom: 20px;
-            text-align: center;
-        }
-        .channel-cards {
-            display: flex;
-            gap: 20px;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-        .channel-card {
-            background: var(--card-bg);
-            border-radius: 20px;
-            padding: 40px 36px;
-            width: 260px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            border: 2px solid var(--border);
-            box-shadow: var(--shadow-sm);
-            text-decoration: none;
-            color: inherit;
-        }
-        .channel-card:hover {
-            transform: translateY(-4px);
-            box-shadow: var(--shadow-lg);
-        }
-        .channel-card.ic:hover {
-            border-color: #4f6ef7;
-            background: #f8faff;
-        }
-        .channel-card.cs:hover {
-            border-color: #f59e0b;
-            background: #fffdf5;
-        }
-        .channel-card .icon {
-            font-size: 3rem;
-            display: block;
-            margin-bottom: 16px;
-        }
-        .channel-card .name {
-            font-size: 1.3rem;
-            font-weight: 700;
-            margin-bottom: 6px;
-        }
-        .channel-card .desc {
-            font-size: 0.85rem;
-            color: var(--text-light);
-        }
-        .channel-card .count {
-            font-size: 0.8rem;
-            color: #94a3b8;
-            margin-top: 12px;
-            background: #f1f5f9;
-            display: inline-block;
-            padding: 3px 12px;
-            border-radius: 20px;
-        }
-
         /* ========== 搜索栏 ========== */
         .search-bar {
             position: sticky;
@@ -122,36 +45,11 @@
             border-bottom: 1px solid var(--border);
             backdrop-filter: blur(10px);
         }
-        .search-bar .channel-label {
-            font-weight: 700;
-            font-size: 0.95rem;
-            color: var(--primary);
-            background: var(--primary-light);
-            padding: 6px 14px;
-            border-radius: 20px;
-            white-space: nowrap;
-            flex-shrink: 0;
-        }
-        .search-bar .channel-label.cs-label {
-            color: #d97706;
-            background: #fef3c7;
-        }
-        .back-channel-btn {
-            font-size: 0.85rem;
-            color: var(--text-light);
-            text-decoration: none;
-            font-weight: 500;
-            flex-shrink: 0;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-        }
-        .back-channel-btn:hover { color: var(--primary); }
         .search-input-wrap {
             display: flex;
             align-items: center;
             flex: 1;
-            min-width: 200px;
+            min-width: 220px;
             background: #f1f5f9;
             border: 2px solid transparent;
             border-radius: 44px;
@@ -165,12 +63,19 @@
         }
         .search-input-wrap svg {
             flex-shrink: 0;
-            width: 20px; height: 20px; color: #94a3b8;
+            width: 20px;
+            height: 20px;
+            color: #94a3b8;
         }
         .search-input-wrap input {
-            flex: 1; border: none; background: transparent;
-            padding: 11px 8px; font-size: 0.95rem; outline: none;
-            color: var(--text); min-width: 0;
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 11px 8px;
+            font-size: 0.95rem;
+            outline: none;
+            color: var(--text);
+            min-width: 0;
         }
         .search-input-wrap input::placeholder { color: #b0b8c1; }
         .clear-btn {
@@ -208,65 +113,113 @@
 
         /* ========== 列表 ========== */
         .result-list {
-            max-width: 860px; margin: 0 auto; padding: 24px;
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 24px;
         }
         .result-item {
-            background: var(--card-bg); border-radius: 14px;
-            padding: 20px 24px; margin-bottom: 12px;
-            cursor: pointer; transition: all 0.25s ease;
-            border: 1px solid var(--border); border-left: 4px solid transparent;
-            text-decoration: none; color: inherit; display: block;
+            background: var(--card-bg);
+            border-radius: 14px;
+            padding: 20px 24px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            border: 1px solid var(--border);
+            border-left: 4px solid transparent;
+            text-decoration: none;
+            color: inherit;
+            display: block;
             box-shadow: var(--shadow-sm);
         }
         .result-item:hover {
             border-left-color: var(--primary);
-            border-color: #cbd5e1; box-shadow: var(--shadow-lg);
+            border-color: #cbd5e1;
+            box-shadow: var(--shadow-lg);
             transform: translateY(-2px);
         }
         .result-item .item-title {
-            font-size: 1.1rem; font-weight: 700; color: #0f172a;
-            margin-bottom: 6px; display: flex; align-items: center; gap: 8px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
         .result-item .item-title .icon-dot {
             width: 8px; height: 8px; border-radius: 50%;
             background: var(--primary); flex-shrink: 0;
         }
         .result-item .item-desc {
-            font-size: 0.9rem; color: var(--text-light);
-            display: -webkit-box; -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical; overflow: hidden;
-            margin-bottom: 10px; line-height: 1.5; padding-left: 16px;
+            font-size: 0.9rem;
+            color: var(--text-light);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 10px;
+            line-height: 1.5;
+            padding-left: 16px;
         }
         .result-item .item-meta {
-            display: flex; align-items: center; gap: 8px;
-            flex-wrap: wrap; font-size: 0.78rem; color: #94a3b8;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 0.78rem;
+            color: #94a3b8;
         }
         .tag {
-            background: #eef2ff; color: #4f6ef7;
-            padding: 3px 10px; border-radius: 14px;
-            font-size: 0.72rem; font-weight: 500;
+            background: #eef2ff;
+            color: #4f6ef7;
+            padding: 3px 10px;
+            border-radius: 14px;
+            font-size: 0.72rem;
+            font-weight: 500;
         }
-        .no-result, .empty-hint {
-            text-align: center; padding: 80px 20px; color: #94a3b8;
+        .no-result {
+            text-align: center;
+            padding: 80px 20px;
+            color: #94a3b8;
+            font-size: 1rem;
         }
-        .no-result .icon, .empty-hint .icon {
-            font-size: 3rem; display: block; margin-bottom: 16px;
+        .no-result .icon { font-size: 3rem; display: block; margin-bottom: 16px; }
+        .empty-hint {
+            text-align: center;
+            padding: 80px 20px;
+            color: #94a3b8;
         }
+        .empty-hint .icon { font-size: 3.5rem; display: block; margin-bottom: 16px; }
 
         /* ========== 详情页 ========== */
-        .detail-container { max-width: 800px; margin: 0 auto; padding: 28px 24px; }
+        .detail-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 28px 24px;
+        }
         .detail-top-bar {
-            display: flex; align-items: center; justify-content: space-between;
-            flex-wrap: wrap; gap: 12px; margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
         }
         .back-link {
-            display: inline-flex; align-items: center; gap: 6px;
-            color: var(--primary); text-decoration: none;
-            font-size: 0.95rem; font-weight: 600; transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: var(--transition);
         }
         .back-link:hover { opacity: 0.8; }
         .detail-admin-area {
-            display: flex; align-items: center; gap: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
         .admin-input {
             width: 100px; padding: 7px 12px; border: 2px solid #e2e8f0;
@@ -281,26 +234,39 @@
         }
         .admin-btn.unlocked { background: #ef4444; color: #fff; }
         .detail-card {
-            background: var(--card-bg); border-radius: 16px;
-            padding: 32px; border: 1px solid var(--border);
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 32px;
+            border: 1px solid var(--border);
             box-shadow: var(--shadow-md);
         }
         .detail-card h1 {
-            font-size: 1.6rem; margin-bottom: 18px; color: #0f172a; line-height: 1.3;
+            font-size: 1.6rem;
+            margin-bottom: 18px;
+            color: #0f172a;
+            line-height: 1.3;
         }
         .detail-card .detail-desc {
-            font-size: 1rem; color: #475569; line-height: 1.8;
-            margin-bottom: 20px; white-space: pre-wrap;
+            font-size: 1rem;
+            color: #475569;
+            line-height: 1.8;
+            margin-bottom: 20px;
+            white-space: pre-wrap;
         }
         .detail-card .detail-image {
-            max-width: 100%; border-radius: 12px; margin-bottom: 20px;
-            display: none; box-shadow: var(--shadow-sm);
+            max-width: 100%;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: none;
+            box-shadow: var(--shadow-sm);
         }
         .detail-card .detail-image.has-image { display: block; }
         .detail-card .detail-tags {
             display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;
         }
-        .detail-card .detail-tags .tag { font-size: 0.78rem; padding: 4px 12px; }
+        .detail-card .detail-tags .tag {
+            font-size: 0.78rem; padding: 4px 12px;
+        }
         .detail-card .detail-time {
             font-size: 0.82rem; color: #94a3b8; margin-bottom: 20px;
         }
@@ -317,36 +283,51 @@
         .btn-primary:hover { background: #3b54e0; transform: translateY(-1px); }
         .btn-danger { background: #ef4444; color: #fff; }
         .btn-danger:hover { background: #dc2626; }
-        .btn-outline { background: #fff; color: #475569; border: 2px solid #e2e8f0; }
+        .btn-outline {
+            background: #fff; color: #475569;
+            border: 2px solid #e2e8f0;
+        }
         .btn-outline:hover { background: #f8fafc; border-color: #cbd5e1; }
         .btn:disabled { opacity: 0.4; pointer-events: none; }
 
+        /* 编辑模式 */
         .edit-mode .display-mode { display: none; }
         .edit-mode .edit-mode-only { display: block; }
         .edit-mode-only { display: none; }
+        .detail-card .edit-mode-only { margin-top: 0; }
 
         /* ========== 新增页 ========== */
-        .form-container { max-width: 760px; margin: 0 auto; padding: 28px 24px; }
+        .form-container {
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 28px 24px;
+        }
         .form-card {
-            background: var(--card-bg); border-radius: 16px;
-            padding: 36px; border: 1px solid var(--border);
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 36px;
+            border: 1px solid var(--border);
             box-shadow: var(--shadow-md);
         }
         .form-card h2 {
-            font-size: 1.4rem; margin-bottom: 24px; color: #0f172a;
-            display: flex; align-items: center; gap: 8px;
+            font-size: 1.4rem;
+            margin-bottom: 24px;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
         .form-group { margin-bottom: 20px; }
         .form-group label {
             display: block; font-weight: 600; font-size: 0.88rem;
             color: #475569; margin-bottom: 6px;
         }
-        .form-group input, .form-group textarea, .form-group select {
+        .form-group input, .form-group textarea {
             width: 100%; padding: 12px 16px; border: 2px solid #e2e8f0;
             border-radius: 12px; font-size: 0.95rem; font-family: inherit;
             transition: var(--transition); background: #fafbfc;
         }
-        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+        .form-group input:focus, .form-group textarea:focus {
             border-color: var(--primary); outline: none; background: #fff;
             box-shadow: 0 0 0 4px rgba(79,110,247,0.06);
         }
@@ -379,6 +360,7 @@
         .toast.show { transform: translateX(-50%) translateY(0); }
         .toast.success { background: #16a34a; }
 
+        /* ========== 响应式 ========== */
         @media (max-width: 768px) {
             .search-bar { padding: 12px 16px; gap: 8px; }
             .result-list { padding: 16px; }
@@ -390,11 +372,8 @@
             .form-card { padding: 22px; }
             .detail-admin-area { width: 100%; }
             .admin-input { flex: 1; }
-            .channel-card { width: 220px; padding: 30px 24px; }
         }
         @media (max-width: 480px) {
-            .channel-cards { flex-direction: column; align-items: center; }
-            .channel-card { width: 100%; max-width: 300px; }
             .result-item .item-title { font-size: 1rem; }
             .detail-card h1 { font-size: 1.3rem; }
             .form-card h2 { font-size: 1.2rem; }
@@ -406,33 +385,9 @@
 
     <div class="toast" id="toast"></div>
 
-    <!-- ============ 通道选择页 ============ -->
-    <div id="channelPage">
-        <div class="channel-page">
-            <h1>📋 团队事项看板</h1>
-            <p class="subtitle">请选择要查看的通道</p>
-            <div class="channel-cards">
-                <a href="#list-IC相关" class="channel-card ic" data-channel="IC相关">
-                    <span class="icon">🧠</span>
-                    <div class="name">IC相关</div>
-                    <div class="desc">集成电路相关事项</div>
-                    <span class="count" id="icCount">-- 条</span>
-                </a>
-                <a href="#list-CS相关" class="channel-card cs" data-channel="CS相关">
-                    <span class="icon">💻</span>
-                    <div class="name">CS相关</div>
-                    <div class="desc">计算机科学相关事项</div>
-                    <span class="count" id="csCount">-- 条</span>
-                </a>
-            </div>
-        </div>
-    </div>
-
-    <!-- ============ 列表页 ============ -->
-    <div id="listPage" style="display:none;">
+    <!-- ============ 主页面（列表） ============ -->
+    <div id="listPage">
         <div class="search-bar">
-            <a href="#channels" class="back-channel-btn">← 切换通道</a>
-            <span class="channel-label" id="channelLabel">IC相关</span>
             <div class="search-input-wrap">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
                     <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
@@ -453,7 +408,7 @@
     <div id="detailPage" style="display:none;">
         <div class="detail-container">
             <div class="detail-top-bar">
-                <a href="#" class="back-link" id="backToListBtn">← 返回列表</a>
+                <a href="#list" class="back-link" id="backBtn">← 返回列表</a>
                 <div class="detail-admin-area">
                     <input type="password" class="admin-input" id="detailPasswordInput" placeholder="管理密码">
                     <button class="admin-btn" id="detailUnlockBtn">🔒 解锁</button>
@@ -499,16 +454,9 @@
     <!-- ============ 新增页 ============ -->
     <div id="addPage" style="display:none;">
         <div class="form-container">
-            <a href="#" class="back-link" id="backFromAddBtn" style="margin-bottom:20px;display:inline-flex;">← 返回列表</a>
+            <a href="#list" class="back-link" style="margin-bottom:20px;display:inline-flex;">← 返回列表</a>
             <div class="form-card">
                 <h2>📝 新增事项</h2>
-                <div class="form-group">
-                    <label for="addChannel">通道 *</label>
-                    <select id="addChannel">
-                        <option value="IC相关">IC相关</option>
-                        <option value="CS相关">CS相关</option>
-                    </select>
-                </div>
                 <div class="form-group">
                     <label for="addTitle">标题 *</label>
                     <input type="text" id="addTitle" placeholder="输入事项标题" maxlength="50">
@@ -527,7 +475,7 @@
                     <input type="text" id="addTags" placeholder="用逗号分隔，如：紧急, 待办, 资料" maxlength="100">
                 </div>
                 <div class="form-actions">
-                    <a href="#" class="btn btn-outline" id="cancelAddBtn" style="text-decoration:none;">取消</a>
+                    <a href="#list" class="btn btn-outline" style="text-decoration:none;">取消</a>
                     <button class="btn btn-primary" id="addConfirmBtn" disabled>确认添加</button>
                 </div>
             </div>
@@ -545,10 +493,8 @@
             let imageData = [];
             let isAdminUnlocked = false;
             let currentDetailId = null;
-            let currentChannel = 'IC相关';
             let filterMode = false;
 
-            const channelPage = document.getElementById('channelPage');
             const listPage = document.getElementById('listPage');
             const detailPage = document.getElementById('detailPage');
             const addPage = document.getElementById('addPage');
@@ -557,10 +503,7 @@
             const clearBtn = document.getElementById('clearBtn');
             const filterBtn = document.getElementById('filterBtn');
             const resultCount = document.getElementById('resultCount');
-            const channelLabel = document.getElementById('channelLabel');
             const toast = document.getElementById('toast');
-            const icCount = document.getElementById('icCount');
-            const csCount = document.getElementById('csCount');
 
             const detailTitle = document.getElementById('detailTitle');
             const detailImage = document.getElementById('detailImage');
@@ -571,7 +514,8 @@
             const deleteBtn = document.getElementById('deleteBtn');
             const detailPasswordInput = document.getElementById('detailPasswordInput');
             const detailUnlockBtn = document.getElementById('detailUnlockBtn');
-            const detailCard = document.getElementById('detailCard');
+            const displayMode = document.getElementById('displayMode');
+            const editMode = document.getElementById('editMode');
 
             const editTitle = document.getElementById('editTitle');
             const editDesc = document.getElementById('editDesc');
@@ -580,7 +524,6 @@
             const editUploadPreview = document.getElementById('editUploadPreview');
             const editFileInput = document.getElementById('editFileInput');
 
-            const addChannel = document.getElementById('addChannel');
             const addTitle = document.getElementById('addTitle');
             const addDesc = document.getElementById('addDesc');
             const addTags = document.getElementById('addTags');
@@ -611,40 +554,17 @@
                 window.toastTimer = setTimeout(() => toast.classList.remove('show'), duration);
             }
 
-            function hideAllPages() {
-                channelPage.style.display = 'none';
+            function navigateTo(page) {
                 listPage.style.display = 'none';
                 detailPage.style.display = 'none';
                 addPage.style.display = 'none';
-            }
-
-            async function loadChannelCounts() {
-                const { data, error } = await supabase.from('items').select('channel');
-                if (error) return;
-                const ic = data.filter(d => d.channel === 'IC相关' || !d.channel).length;
-                const cs = data.filter(d => d.channel === 'CS相关').length;
-                icCount.textContent = ic + ' 条';
-                csCount.textContent = cs + ' 条';
-            }
-
-            function navigateTo(page) {
-                hideAllPages();
-                if (page === 'channels') {
-                    channelPage.style.display = 'block';
-                    loadChannelCounts();
-                } else if (page === 'list') {
+                if (page === 'list') {
                     listPage.style.display = 'block';
                     searchInput.value = '';
                     resultCount.textContent = '';
                     clearBtn.classList.remove('visible');
                     filterMode = false;
                     filterBtn.classList.remove('active');
-                    channelLabel.textContent = currentChannel;
-                    if (currentChannel === 'CS相关') {
-                        channelLabel.classList.add('cs-label');
-                    } else {
-                        channelLabel.classList.remove('cs-label');
-                    }
                     loadDataAndRender();
                 } else if (page === 'detail') {
                     detailPage.style.display = 'block';
@@ -661,45 +581,26 @@
                     .select('*')
                     .order('created_at', { ascending: false });
                 if (error) { console.error('加载失败:', error); imageData = []; }
-                else {
-                    imageData = data.map(item => ({
-                        id: item.id,
-                        src: item.image_url || '',
-                        title: item.title || '',
-                        desc: item.desc || '',
-                        tags: item.tags || [],
-                        channel: item.channel || 'IC相关',
-                        createdAt: item.created_at
-                    }));
-                }
+                else { imageData = data.map(item => ({ id: item.id, src: item.image_url || '', title: item.title || '', desc: item.desc || '', tags: item.tags || [], createdAt: item.created_at })); }
             }
 
-            function getChannelData() {
-                return imageData.filter(item => (item.channel || 'IC相关') === currentChannel);
-            }
-
-            async function loadDataAndRender() {
-                await loadDataFromSupabase();
-                renderList();
-            }
+            async function loadDataAndRender() { await loadDataFromSupabase(); renderList(); }
 
             function getFilteredData() {
-                const channelData = getChannelData();
                 const term = searchInput.value.trim().toLowerCase();
-                if (!term) return filterMode ? [] : channelData;
-                return channelData.filter(item => {
+                if (!term) return filterMode ? [] : imageData;
+                return imageData.filter(item => {
                     const searchText = `${item.title} ${item.desc} ${(item.tags || []).join(' ')}`.toLowerCase();
                     return searchText.includes(term);
                 });
             }
 
-                        function renderList() {
+            function renderList() {
                 const filtered = getFilteredData();
-                const channelData = getChannelData();
                 const term = searchInput.value.trim();
 
-                if (filtered.length === 0 && channelData.length === 0) {
-                    resultList.innerHTML = '<div class="empty-hint"><span class="icon">📭</span>该通道暂无事项，点击右上角新增</div>';
+                if (filtered.length === 0 && imageData.length === 0) {
+                    resultList.innerHTML = '<div class="empty-hint"><span class="icon">📭</span>暂无事项，点击右上角新增</div>';
                     resultCount.textContent = '';
                 } else if (filtered.length === 0 && term) {
                     resultList.innerHTML = '<div class="no-result"><span class="icon">🔍</span>没有匹配的结果</div>';
@@ -799,7 +700,6 @@
             }
 
             function resetAddForm() {
-                addChannel.value = currentChannel;
                 addTitle.value = ''; addDesc.value = ''; addTags.value = '';
                 addUploadPreview.src = ''; addUploadArea.classList.remove('has-image');
                 addFileInput.value = ''; pendingAddFile = null; addConfirmBtn.disabled = true;
@@ -811,12 +711,11 @@
                 const desc = addDesc.value.trim();
                 const tagsRaw = addTags.value.trim();
                 const tags = tagsRaw ? tagsRaw.split(/[,，]/).map(t => t.trim()).filter(Boolean) : [];
-                const channel = addChannel.value;
                 addConfirmBtn.disabled = true; addConfirmBtn.textContent = '添加中...';
                 try {
                     let imageUrl = '';
                     if (pendingAddFile) imageUrl = await uploadImage(pendingAddFile);
-                    const { error } = await supabase.from('items').insert([{ title, desc, tags, image_url: imageUrl, channel }]);
+                    const { error } = await supabase.from('items').insert([{ title, desc, tags, image_url: imageUrl }]);
                     if (error) throw error;
                     showToast('✅ 事项已添加', 2000, 'success');
                     navigateTo('list');
@@ -841,27 +740,17 @@
                 reader.readAsDataURL(file);
             }
 
-            // ============ 路由 ============
             window.addEventListener('hashchange', () => {
                 const hash = window.location.hash;
-                if (!hash || hash === '#channels') {
-                    navigateTo('channels');
-                } else if (hash.startsWith('#list-')) {
-                    currentChannel = decodeURIComponent(hash.replace('#list-', ''));
-                    navigateTo('list');
-                } else if (hash === '#add') {
-                    navigateTo('add');
-                } else if (hash.startsWith('#detail-')) {
+                if (!hash || hash === '#list') navigateTo('list');
+                else if (hash === '#add') navigateTo('add');
+                else if (hash.startsWith('#detail-')) {
                     const id = hash.replace('#detail-', '');
-                    if (imageData.length === 0) {
-                        loadDataAndRender().then(() => openDetail(id));
-                    } else {
-                        openDetail(id);
-                    }
+                    if (imageData.length === 0) loadDataAndRender().then(() => openDetail(id));
+                    else openDetail(id);
                 }
             });
 
-            // 列表点击
             resultList.addEventListener('click', e => {
                 const item = e.target.closest('.result-item');
                 if (!item) return;
@@ -869,7 +758,6 @@
                 window.location.hash = `#detail-${item.dataset.id}`;
             });
 
-            // 搜索
             searchInput.addEventListener('input', () => {
                 clearTimeout(window.searchTimer);
                 window.searchTimer = setTimeout(() => {
@@ -890,21 +778,6 @@
                 renderList();
             });
 
-            // 返回按钮
-            document.getElementById('backToListBtn').addEventListener('click', e => {
-                e.preventDefault();
-                window.location.hash = `#list-${encodeURIComponent(currentChannel)}`;
-            });
-            document.getElementById('backFromAddBtn').addEventListener('click', e => {
-                e.preventDefault();
-                window.location.hash = `#list-${encodeURIComponent(currentChannel)}`;
-            });
-            document.getElementById('cancelAddBtn').addEventListener('click', e => {
-                e.preventDefault();
-                window.location.hash = `#list-${encodeURIComponent(currentChannel)}`;
-            });
-
-            // 详情页解锁
             detailUnlockBtn.addEventListener('click', () => {
                 if (isAdminUnlocked) {
                     isAdminUnlocked = false;
@@ -945,29 +818,19 @@
                 if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
                 if ((e.ctrlKey && e.key === 'f') || (e.key === '/' && !e.ctrlKey && !e.metaKey)) {
                     e.preventDefault();
-                    if (listPage.style.display !== 'none') {
-                        searchInput.focus();
-                        searchInput.select();
-                    } else {
-                        window.location.hash = `#list-${encodeURIComponent(currentChannel)}`;
-                        setTimeout(() => { searchInput.focus(); searchInput.select(); }, 300);
-                    }
+                    window.location.hash = '#list';
+                    setTimeout(() => { searchInput.focus(); searchInput.select(); }, 300);
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                 }
             });
 
-            // 启动
-            const hash = window.location.hash;
-            if (hash && hash.startsWith('#list-')) {
-                currentChannel = decodeURIComponent(hash.replace('#list-', ''));
-                navigateTo('list');
-            } else if (hash && hash.startsWith('#detail-')) {
-                loadDataAndRender().then(() => openDetail(hash.replace('#detail-', '')));
-            } else if (hash === '#add') {
-                navigateTo('add');
-            } else {
-                navigateTo('channels');
-            }
+            if (window.location.hash && window.location.hash !== '#list') {
+                loadDataAndRender().then(() => {
+                    const hash = window.location.hash;
+                    if (hash.startsWith('#detail-')) openDetail(hash.replace('#detail-', ''));
+                    else if (hash === '#add') navigateTo('add');
+                });
+            } else { loadDataAndRender(); }
         })();
     </script>
 </body>
